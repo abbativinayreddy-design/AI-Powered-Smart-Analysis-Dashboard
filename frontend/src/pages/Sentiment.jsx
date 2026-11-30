@@ -9,48 +9,90 @@ export default function Sentiment() {
   const [listening, setListening] = useState(false);
 
   function startSpeech() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { setError('Speech recognition not supported. Please type your text.'); return; }
-    const rec = new SR();
-    rec.lang = 'en-IN';
-    rec.interimResults = true;
-    rec.onresult = (e) => setText(Array.from(e.results).map((r) => r[0].transcript).join(''));
-    rec.onend = () => setListening(false);
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setError('Speech recognition is not supported in this browser. Please type your text.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = true;
+    recognition.onresult = (event) => {
+      setText(Array.from(event.results).map((item) => item[0].transcript).join(' '));
+    };
+    recognition.onerror = () => {
+      setError('Microphone input failed. Check browser microphone permission or type your text.');
+      setListening(false);
+    };
+    recognition.onend = () => setListening(false);
+
+    setError('');
+    setResult(null);
     setListening(true);
-    rec.start();
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      setError('Could not start speech recognition. Please try again.');
+    }
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setError(''); setResult(null);
-    if (!text.trim()) { setError('Please enter some text.'); return; }
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    setResult(null);
+
+    if (!text.trim()) {
+      setError('Please enter some text.');
+      return;
+    }
+    if (text.length > 5000) {
+      setError('Please keep your text within 5,000 characters.');
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await api.post('/sentiment', { text });
-      setResult(res.data);
-    } catch {
-      setError('Request failed. Is the backend running?');
+      const response = await api.post('/sentiment', { text });
+      setResult(response.data);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Request failed. Check that the backend is running.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="card">
-      <h2>Sentiment Analysis</h2>
+    <section className="card">
+      <h2>Text Sentiment Demo</h2>
+      <p>This learning demo uses a small word-list rule system. It is not a trained machine-learning model.</p>
       <form onSubmit={handleSubmit}>
-        <textarea rows="5" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type or speak your text..." />
+        <textarea
+          rows="5"
+          maxLength={5000}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Type or speak your text..."
+        />
+        <small>{text.length}/5000 characters</small>
         <div className="row">
-          <button type="button" className="secondary" onClick={startSpeech}>{listening ? 'Listening...' : '🎤 Speak'}</button>
-          <button type="submit" disabled={loading}>{loading ? 'Analyzing...' : 'Analyze'}</button>
+          <button type="button" className="secondary" onClick={startSpeech} disabled={listening}>
+            {listening ? 'Listening...' : '🎤 Speak'}
+          </button>
+          <button type="submit" disabled={loading}>
+            {loading ? 'Analyzing...' : 'Analyze'}
+          </button>
         </div>
       </form>
-      {error && <p className="alert error">{error}</p>}
+      {error && <p className="alert error" role="alert">{error}</p>}
       {result && (
-        <p className={`alert result ${result.label}`}>
-          Result: <b>{result.label}</b> (score {result.score})
-        </p>
+        <div className={`alert result ${result.label}`} role="status">
+          <p>Sentiment: <b>{result.label}</b></p>
+          <p>Demo score: {result.score}</p>
+          <small>{result.method || 'Rule-based demonstration; score is not a calibrated probability.'}</small>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

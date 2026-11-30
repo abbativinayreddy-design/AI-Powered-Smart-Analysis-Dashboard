@@ -1,54 +1,82 @@
-﻿# AI Smart Analysis Dashboard
+# AI Smart Analysis Dashboard
 
-Full-stack project: **React (Vite) + Flask + MongoDB**.
+A learning/demo full-stack application built with **React (Vite), Flask and MongoDB**.
 
-## Features
-- Dashboard: stat cards, confidence line chart, class-distribution bar chart (Chart.js)
-- Sentiment analysis (text + browser speech input)
-- Image classification upload (JPEG/PNG validated with Pillow)
-- History page with MongoDB-backed records (read + delete)
-- Docker support for the backend + MongoDB
+## Current features
 
-## Architecture
-Browser -> React -> Flask REST API -> MongoDB (PyMongo)
+- Dashboard with total prediction count, average demo score, latest activity, and charts.
+- Text sentiment demo with typed input and browser speech-to-text where supported.
+- Image colour-analysis demo for JPEG/PNG uploads.
+- Prediction history with deletion.
+- MongoDB persistence with an in-memory fallback when MongoDB is unavailable.
+- Flask health endpoint and Docker Compose configuration.
 
-## API Endpoints
+## Important model limitations
+
+This repository currently contains demonstration algorithms, not trained production AI models:
+
+- **Sentiment:** a small rule-based word-list heuristic with basic negation handling. Its score is not a calibrated probability and should not be treated as an ML model's confidence.
+- **Image:** calculates average RGB channel values and reports the dominant colour channel. It does not recognize objects, people, scenes, or image contents.
+
+The interface and API label these as demos to avoid presenting heuristic output as validated AI predictions. A future ML upgrade should use a documented labelled dataset, train/validation/test splits, suitable metrics, and a saved model artifact.
+
+## Requirements
+
+- Python 3.10+
+- Node.js 18+
+- MongoDB (optional for local demo; in-memory storage is used if MongoDB is unavailable)
+
+## Run locally on Windows
+
+### 1. Backend
+
+Open PowerShell:
+
+```powershell
+cd "$HOME\OneDrive\Desktop\AI-Powered-Smart-Analysis-Dashboard\backend"
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m flask --app app run --debug --port 5000
+```
+
+Keep this terminal open. Check the API at http://127.0.0.1:5000/api/health.
+
+### 2. Frontend
+
+Open a second PowerShell terminal:
+
+```powershell
+cd "$HOME\OneDrive\Desktop\AI-Powered-Smart-Analysis-Dashboard\frontend"
+npm.cmd install
+npm.cmd run dev
+```
+
+Open http://localhost:5173.
+
+If PowerShell blocks `npm.ps1`, use `npm.cmd` as shown above.
+
+## API
+
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /api/health | Server status |
-| POST | /api/sentiment | `{text}` -> label + score |
-| POST | /api/classify | multipart `image` -> label + confidence |
-| GET | /api/predictions | List saved predictions |
-| DELETE | /api/predictions/<id> | Delete a record |
-| GET | /api/stats | Dashboard metrics |
+| GET | `/api/health` | API and database status |
+| POST | `/api/sentiment` | Analyze text (maximum 5,000 characters) |
+| POST | `/api/classify` | Analyze JPEG/PNG dominant colour (maximum 5 MB) |
+| GET | `/api/predictions` | List saved demo predictions |
+| DELETE | `/api/predictions/<id>` | Delete a saved prediction |
+| GET | `/api/stats` | Dashboard summary metrics |
 
-## Run locally
-### Backend
-```
-cd backend
-python -m venv .venv
-.venv\Scripts\activate        # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
-copy .env.example .env        # (cp on macOS/Linux)
-flask --app app run --debug --port 5000
-```
-If MongoDB is not running the API automatically uses in-memory storage.
+## Docker
 
-### Frontend
-```
-cd frontend
-npm install
-npm run dev
-```
-Open http://localhost:5173
-
-### Docker
-```
+```bash
 docker compose up --build
 ```
 
-## Deployment
-Frontend on Vercel (set `VITE_API_URL`), backend on Render, database on MongoDB Atlas.
+## Deployment notes
+
+The local defaults are for development. Before public deployment, configure production CORS origins, use a production WSGI server, secure database credentials, and set the frontend `VITE_API_URL` to the deployed API URL.
 
 ## Author
-Abbati Vinay Reddy - https://github.com/abbativinayreddy-design
+
+Abbati Vinay Reddy — https://github.com/abbativinayreddy-design
