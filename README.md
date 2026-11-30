@@ -1,37 +1,54 @@
-# AI-Powered Smart Analysis Dashboard
+﻿# AI Smart Analysis Dashboard
 
-## Project Overview
-The AI-Powered Smart Analysis Dashboard is a web-based application that uses Artificial Intelligence to analyse text, images, and speech through a simple and interactive dashboard.
+Full-stack project: **React (Vite) + Flask + MongoDB**.
 
-## Main Features
-1. **Sentiment Analysis:** Identifies whether text expresses positive, negative, or neutral sentiment.
-2. **Image Classification:** Predicts the contents of uploaded images using a pre-trained AI model.
-3. **Speech Recognition:** Converts spoken words into text.
-4. **Interactive Dashboard:** Displays analysis results, prediction history, and statistics.
-5. **User Authentication:** Allows users to register and log in.
+## Features
+- Dashboard: stat cards, confidence line chart, class-distribution bar chart (Chart.js)
+- Sentiment analysis (text + browser speech input)
+- Image classification upload (JPEG/PNG validated with Pillow)
+- History page with MongoDB-backed records (read + delete)
+- Docker support for the backend + MongoDB
 
-## Technologies Used
+## Architecture
+Browser -> React -> Flask REST API -> MongoDB (PyMongo)
+
+## API Endpoints
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/health | Server status |
+| POST | /api/sentiment | `{text}` -> label + score |
+| POST | /api/classify | multipart `image` -> label + confidence |
+| GET | /api/predictions | List saved predictions |
+| DELETE | /api/predictions/<id> | Delete a record |
+| GET | /api/stats | Dashboard metrics |
+
+## Run locally
+### Backend
+```
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+copy .env.example .env        # (cp on macOS/Linux)
+flask --app app run --debug --port 5000
+```
+If MongoDB is not running the API automatically uses in-memory storage.
 
 ### Frontend
-- React.js
-- Vite
-- CSS
-- JavaScript
+```
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173
 
-### Backend
-- Python
-- Flask
-- REST API
+### Docker
+```
+docker compose up --build
+```
 
-### Database
-- MongoDB
-
-### Tools
-- Visual Studio Code
-- Git and GitHub
-
-## Project Status
-🚧 Currently under development.
+## Deployment
+Frontend on Vercel (set `VITE_API_URL`), backend on Render, database on MongoDB Atlas.
 
 ## Author
-Vinay Reddy
+Abbati Vinay Reddy - https://github.com/abbativinayreddy-design
